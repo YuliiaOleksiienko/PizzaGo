@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PizzaGo.Models;
 using PizzaGo.Services.Interfaces;
-using System.Security.Claims;
+
 
 namespace PizzaGo.Controllers
 {
@@ -24,15 +24,25 @@ namespace PizzaGo.Controllers
         }
 
     
+    [HttpGet("ConfirmOrder")]
+    public IActionResult ConfirmOrderGet()
+    {
+        return RedirectToAction("Index", "CartPage");
+    }
+
     [HttpPost("ConfirmOrder")]
-    public async Task<IActionResult>ConfirmOrder()
+    public async Task<IActionResult> ConfirmOrder()
     {
         var userId = _userManager.GetUserId(User);
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Challenge();
+        }
 
         var cart = await _cartService.GetCartPageModelAsync();
         if (cart.Items.Count == 0)
         {
-            return RedirectToAction("Index", "Cart");
+            return RedirectToAction("Index", "CartPage");
         }
 
         var response = await _checkoutService.PlaceUserOrderAsync(userId);
